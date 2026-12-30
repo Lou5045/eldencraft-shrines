@@ -1,4 +1,6 @@
 effect give @s minecraft:resistance 2 4 true
+# Invisible to others while on the cameras. Runs out by itself a second after leaving
+effect give @s minecraft:invisibility 1 0 true
 function eldencraft:shrines/night_watch/camera/look_limit
 execute store result score #slot ec.nw run data get entity @s SelectedItemSlot
 execute if score #slot ec.nw matches 0..5 unless score #slot ec.nw = @s ec.nw.slot run function eldencraft:shrines/night_watch/camera/switch

@@ -48,7 +48,7 @@ A third animatronic hides behind the curtain. It only cares whether someone is w
 
 ## Cameras
 
-1 North hall, 2 South hall, 3 Closet, 4 Dining room, 5 Curtain, 6 Back room. Number keys switch, sneak leaves. Players can glance around, but turning too far snaps the view back.
+1 North hall, 2 South hall, 3 Closet, 4 Dining room, 5 Curtain, 6 Back room. Number keys switch, sneak leaves. The viewer is invisible, though armor and held items still show. Players can glance around, but turning too far snaps the view back.
 
 The kitchen has no camera. If something stays in there, circus music might play, and it cuts off when it leaves.
 
