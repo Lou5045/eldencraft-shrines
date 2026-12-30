@@ -17,7 +17,12 @@ scoreboard players set #hour ec.nw 0
 scoreboard players set #time ec.nw 0
 scoreboard players set #tick ec.nw 20
 scoreboard players set @e[type=minecraft:armor_stand,tag=ec.nw.monster,distance=..64] ec.nw.spot 0
-scoreboard players set @e[type=minecraft:armor_stand,tag=ec.nw.monster,distance=..64] ec.nw.timer 100
+scoreboard players set @e[type=minecraft:armor_stand,tag=ec.nw.monster,distance=..64] ec.nw.timer 300
+scoreboard players set #song ec.nw 0
+scoreboard players set #kitchen ec.nw 0
+scoreboard players set #quiet ec.nw 0
+scoreboard players set #prompt ec.nw 60
+function eldencraft:shrines/night_watch/prompt/show
 execute as @e[type=minecraft:armor_stand,tag=ec.nw.monster,distance=..64] run function eldencraft:shrines/night_watch/monster/place
 bossbar set eldencraft:night_watch players
 bossbar set eldencraft:night_watch value 1000

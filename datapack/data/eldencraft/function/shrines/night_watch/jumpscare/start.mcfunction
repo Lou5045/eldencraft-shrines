@@ -1,4 +1,5 @@
 scoreboard players set #state ec.nw 3
+scoreboard players set #song ec.nw 0
 scoreboard players set #end ec.nw 0
 function eldencraft:shrines/night_watch/camera/close_all
 effect clear @a[tag=ec.nw.playing,distance=..64] minecraft:darkness

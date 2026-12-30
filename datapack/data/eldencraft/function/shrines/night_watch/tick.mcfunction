@@ -6,6 +6,7 @@ execute as @a[tag=ec.nw.viewer,distance=..64] run function eldencraft:shrines/ni
 execute as @a[scores={ec.nw.static=1..},distance=..64] run function eldencraft:shrines/night_watch/static/tick
 # The players were moved out of the building: end the night even if someone else is still inside
 execute if score #state ec.nw matches 1..2 unless entity @a[tag=ec.nw.playing,distance=..34] run function eldencraft:shrines/night_watch/night/nobody_left
+execute if score #state ec.nw matches 0 run function eldencraft:shrines/night_watch/prompt/tick
 execute if score #state ec.nw matches 1 run function eldencraft:shrines/night_watch/door/check
 execute if score #state ec.nw matches 1 run function eldencraft:shrines/night_watch/light/check
 execute if score #state ec.nw matches 1..2 run function eldencraft:shrines/night_watch/night/tick

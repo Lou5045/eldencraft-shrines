@@ -3,7 +3,9 @@ scoreboard objectives add ec.nw.spot dummy
 scoreboard objectives add ec.nw.timer dummy
 scoreboard objectives add ec.nw.level dummy
 scoreboard objectives add ec.nw.speed dummy
-scoreboard objectives add ec.nw.side dummy
+scoreboard objectives add ec.nw.last dummy
+scoreboard players set #full_turn ec.nw 360
+scoreboard players set #minus ec.nw -1
 scoreboard objectives add ec.nw.slot dummy
 scoreboard objectives add ec.nw.static dummy
 bossbar add eldencraft:night_watch "Night Watch"

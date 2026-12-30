@@ -4,7 +4,7 @@ Survive in the office from 12 to 6 AM. One hard mode, 3 minutes long. One player
 
 ## Install
 
-1. Paste or build `blueprints/night_watch/fnaf-buildonly2.bp`. Don't rotate or flip it.
+1. Paste or build `blueprints/night_watch/fnaf3.bp`. Don't rotate or flip it.
 2. Stand anywhere in the office and run `/function eldencraft:shrines/night_watch/install`.
 
 To remove it, stand nearby and run `/function eldencraft:shrines/night_watch/uninstall`. That puts every block back.
@@ -18,7 +18,7 @@ Needs Create (doors) and Supplementaries (the blackboards are how install finds 
 | Button beside the blackboards | Starts the night. During the night, opens the cameras |
 | Levers | Close the door on that side |
 | Side buttons | Light the window on that side for 2 seconds. Any button type works |
-| Black concrete outside the windows | Cleared while the light is on |
+| Window blackboards | Swapped for glass while the light is on. Their drawings are saved and put back |
 | Amethyst | Animatronic spots. Hidden while installed |
 | Glass | Camera spots. Hidden while installed |
 | `create:scorchia_pillar` | The doors. Install opens them so players can get in, uninstall puts them back |
@@ -27,24 +27,32 @@ An invisible barrier fills open doorways during a night so players stay in the o
 
 ## Animatronic routes
 
-| | Start | 1 | 2 | 3 |
-|---|---|---|---|---|
-| South | Stage | Party room | South hall | South window |
-| North | Stage | Back room | Closet | North window |
+| | Start | 1 | 2 | 3 | 4 | 5 |
+|---|---|---|---|---|---|---|
+| South | Stage | Kitchen | South hall, far | South hall, middle | Window | Doorway |
+| North | Stage | Back room | Closet | Window | Doorway | |
 
-Nothing moves for the first 15 seconds. At the window they wait 3 seconds, then try the door.
+Nothing moves for the first 15 seconds. They stand at the window for 4 seconds, then in the doorway for 4 seconds, then try to get in. A closed door sends them back to the stage.
 
 When a night ends early, chat says why: which door was open, the power ran out, or nobody was left in the building.
 
 ## Cameras
 
-1 South hall, 2 North hall, 3 Closet, 4 Stage, 5 Party room, 6 Back room. Number keys switch, sneak leaves.
+1 South hall, 2 North hall, 3 Closet, 4 Stage, 5 Back room. Number keys switch, sneak leaves. Players can glance around, but turning too far snaps the view back.
+
+The kitchen has no camera. If something stays in there, circus music might play, and it cuts off when it leaves.
+
+## Sounds
+
+Cave sounds play every 35 to 80 seconds. Moves sometimes come with a short scary sound. Two scary sounds never play within 12 seconds of each other.
 
 ## Changing things
 
 | To change | Edit |
 |---|---|
-| Difficulty and night length | `settings` |
+| Difficulty, night length, look limit, music and scare chances | `settings` |
+| Kitchen music | `kitchen/song` |
+| Scary sounds | `ambient/scare` |
 | Camera angles, spots, animatronic looks | `install/here`, then run install again |
 | Loot for winning | `reward` |
 | Door block | `door/north_close`, `door/south_close` |
