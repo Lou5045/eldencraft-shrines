@@ -20,6 +20,12 @@ scoreboard players set @e[type=minecraft:armor_stand,tag=ec.nw.south,distance=..
 scoreboard players set @e[type=minecraft:armor_stand,tag=ec.nw.north,distance=..64] ec.nw.speed 190
 scoreboard players set @e[type=minecraft:armor_stand,tag=ec.nw.north,distance=..64] ec.nw.level 11
 
+# The curtain, in ticks. foxy_open = not watched for this long and the curtain opens
+# foxy_run = still not watched for this much longer and it runs. foxy_calm = how long to watch an open curtain to close it
+scoreboard players set #foxy_open ec.nw 500
+scoreboard players set #foxy_run ec.nw 300
+scoreboard players set #foxy_calm ec.nw 30
+
 # Camera look limit in degrees from center
 scoreboard players set #look_yaw ec.nw 35
 scoreboard players set #look_pitch ec.nw 20

@@ -12,12 +12,14 @@ def problem(where, text):
     bad += 1
     print(f"{where}: {text}")
 for f in files:
-    for i, line in enumerate(f.read_text().splitlines(), 1):
+    for i, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
         where = f"{f.relative_to(FN)}:{i}"
         try:
             mecha.parse(Function([line.strip()]))
         except Exception as e:
             problem(where, str(e).splitlines()[0])
+        if re.search(r"data modify .*\\u[0-9a-f]{4}", line):
+            problem(where, "Minecraft cannot read \\u escapes here, use the real character")
         if line.startswith("#"):
             continue
         for name in re.findall(r"function eldencraft:([\w/]+)(?=\s|$)", line):

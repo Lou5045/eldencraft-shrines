@@ -59,7 +59,7 @@ def cmd(t,me,pos):
         if t[1][0]=='#':
             for v in json.load(open(HERE+'/datapack/data/eldencraft/tags/function/'+t[1].split(':')[1]+'.json'))['values']: cmd(['function',v],me,pos)
             return
-        D=sel(t[4],me,pos)[0].data if len(t)>2 else {}
+        D={} if len(t)<3 else {k:str(v).replace(' ','') for k,v in storage[t[5]].items()} if t[3]=='storage' else sel(t[4],me,pos)[0].data
         for l in fn(t[1]):
             if l[0]=='$': l=re.sub(r'\$\((\w+)\)',lambda m:D[m[1]],l[1:])
             cmd(split(l),me,pos)
@@ -72,13 +72,16 @@ def cmd(t,me,pos):
             elif op=='add': score[k]=score.get(k,0)+int(t[5])
             elif op=='remove': score[k]=score.get(k,0)-int(t[5])
             elif op=='operation':
-                v=score.get((holder(t[6],me,pos)[0],t[7]),0); o=score.get(k,0);score[k]={'=':lambda:v,'-=':lambda:o-v,'%=':lambda:o%v,'*=':lambda:o*v}[t[5]]()
+                v=score.get((holder(t[6],me,pos)[0],t[7]),0); o=score.get(k,0);score[k]={'=':lambda:v,'-=':lambda:o-v,'%=':lambda:o%v,'*=':lambda:o*v,'/=':lambda:o//v}[t[5]]()
             elif op=='get': return score.get(k,0)
     elif c=='tag':
         for e in sel(t[1],me,pos): (e.tags.add if t[2]=='add' else e.tags.discard)(t[3])
     elif c=='tp':
+        if t[2][0]=='~':
+            for e in sel(t[1],me,pos): e.p=co(t[2:5],pos)
+            return
         d=sel(t[2],me,pos)
-        assert d or 'monster' in t[1],('tp target missing',t)
+        assert d or 'monster' in t[1] or 'foxy' in t[1],('tp target missing',t)
         for e in sel(t[1],me,pos): e.p=list(d[0].p);e.rot=d[0].rot;e.veh=None
     elif c=='ride':
         e=sel(t[1],me,pos)
@@ -97,6 +100,8 @@ def cmd(t,me,pos):
         r=re.search(r'Rotation:\[([-\d.]+)f,([-\d.]+)f',n); ents.append(E(t[1][10:],co(t[2:5],pos),tags,(float(r[1]),float(r[2])) if r else (0,0)));d=re.search(r'data:\{([^}]*)\}',n);ents[-1].data={k:v.strip('"').removesuffix('d') if k!='id' else v.strip('"') for k,v in (p.split(':',1) for p in d[1].split(','))} if d else {}
     elif c in('fill','setblock'):
         a=co(t[1:4],pos); b=co(t[4:7],pos) if c=='fill' else a; bl=t[7 if c=='fill' else 4]
+        nb=re.fullmatch(r'(.*?)\{values:\(([\d,]+)\),glow:(\d),waxed:(\d)\}',bl)
+        if nb: bl=nb[1]
         r=[range(*sorted((int(p//1),int(q//1)))[:1],max(int(p//1),int(q//1))+1) for p,q in zip(a,b)]
         assert len(r[0])*len(r[1])*len(r[2])<=32768
         if bl.startswith('minecraft:light') and any((x,y,z) in blocks and blocks[x,y,z] not in('minecraft:air',) for x in r[0] for y in r[1] for z in r[2]): raise Exception('light would replace a block')
@@ -105,6 +110,7 @@ def cmd(t,me,pos):
                 for z in r[2]:
                     if blocks.get((x,y,z),'').split('[')[0]!=bl.split('[')[0]: be.pop((x,y,z),None)
                     blocks[x,y,z]=bl
+                    if nb: be[x,y,z]={'values':tuple(map(int,nb[2].split(','))),'glow':int(nb[3]),'waxed':int(nb[4])}
     elif c=='title':
         for e in sel(t[1],me,pos): e.log.append(' '.join(t[2:]))
     elif c=='playsound':
@@ -114,10 +120,10 @@ def cmd(t,me,pos):
         elif t[1]=='get':
             e=sel(t[3],me,pos)[0]; return e.slot if t[4]=='SelectedItemSlot' else int(e.rot[int(t[4][-2])]//1)
         elif t[1]=='merge': one('ec.nw.prompt').shown='1.0f' in t[4]
-        elif t[1:3]==['modify','storage']: storage[t[4]]=dict(be.get(tuple(int(v//1) for v in co(t[8:11],pos)),{}))
-        elif t[1:3]==['modify','block']:
-            k=tuple(int(v//1) for v in co(t[3:6],pos)); path,key=t[11].rsplit('.',1); assert 'blackboard' in blocks[k]
-            if key in storage.get(path,{}): be.setdefault(k,{})[key]=storage[path][key]
+        elif t[1:3]==['modify','storage']:
+            if t[6]=='from': storage[t[4]]=dict(be.get(tuple(int(v//1) for v in co(t[8:11],pos)),{}))
+            elif t[4]=='usage': storage['usage']=t[7]
+            else: path,key=t[4].rsplit('.',1); storage[path][key]=t[7].strip('"')
         else: raise Exception(t)
     elif c in('effect','bossbar'): pass
     elif c=='tellraw':
@@ -162,7 +168,7 @@ one=lambda tag: next(e for e in ents if tag in e.tags)
 # ---------------------------------------------------------------- world
 import sys; sys.path.insert(0,HERE+'/tools')
 from readbp import load
-BP=load(HERE+'/blueprints/night_watch/fnaf3.bp');V=BP[3]
+BP=load(HERE+'/blueprints/night_watch/fnaf4.bp');V=BP[3]
 OFF=(-512,70,333)
 norm=lambda s:(s.split('[')[0],frozenset(p for p in re.findall(r'(\w+=\w+)',s) if not p.endswith('=false')))
 def snap(): return {k:norm(v) for k,v in blocks.items() if v!='minecraft:air'}
@@ -177,7 +183,7 @@ W=lambda x,y,z:[x+OFF[0]+.5,y+OFF[1],z+OFF[2]+.5]
 A=E('player',W(0,-1,40),name='A');B=E('player',W(0,-1,40),name='B');ents+=[A,B]
 for p in(A,B): p.data={}
 cmd(['function','eldencraft:engine/load'],None,[0,0,0])
-for k,v in(('#full_turn',360),('#minus',-1)): assert score[k,'ec.nw']==v
+for k,v in(('#full_turn',360),('#minus',-1),('#ten',10),('#four',4)): assert score[k,'ec.nw']==v
 INST=['function','eldencraft:shrines/night_watch/install']
 cmd(INST,A,A.p);assert any('Could not find' in l for l in A.log) and len(ents)==2 and snap()==ORIG;print('install refuses outside the office')
 n=0
@@ -208,14 +214,16 @@ blocks[CB]=blocks[CB].replace('powered=false','powered=true');tick(5);v0=A.veh;a
 score[S,'ec.nw.level']=score[NN,'ec.nw.level']=0
 lever('north',1);tick();assert all('scorchia' in at(x,y,-4) for x in(-13,-12) for y in(-1,0,1)) and 'barrier' in at(-13,0,4);lever('north',0);tick();assert 'barrier' in at(-13,0,-4);print('lever closes and opens its own door')
 button('south');tick();assert 'glass_pane' in at(-10,0,4) and 'glass_pane' in at(-9,1,4) and 'light' in at(-10,1,5) and 'blackboard' in at(-10,0,-4);button('south',0);tick(45);assert 'blackboard' in at(-10,0,4) and at(-10,1,5)=='minecraft:air' and be==ART;print('light turns the window to glass, then the blackboards come back with their drawings')
-for s in range(5):
+for s in range(6):
     A.slot=s;click(A) if s==0 else tick(2);assert g('#cam')==s+1 and A.veh and A.p==one(f'ec.nw.cam{s+1}').p
-A.veh=None;tick(12);assert A.p==seat and 'ec.nw.viewer' not in A.tags;print('all 5 cameras, sneak returns to office')
+A.veh=None;tick(12);assert A.p==seat and 'ec.nw.viewer' not in A.tags;print('all 6 cameras, sneak returns to office')
+def solid_at(x,y,z):
+    b=blocks.get((int(x//1),int(y//1),int(z//1)),'minecraft:air').split('[')[0].split(':')[1];return not(b in('air','light','barrier','cobweb') or 'curtain' in b or 'bunting' in b or 'lantern' in b)
 # look limit
 A.slot=3;click(A);cam=one('ec.nw.cam4');assert A.veh and A.rot==cam.rot
 for dy,dp,snaps in((30,0,0),(-34,18,0),(40,0,1),(-50,0,1),(0,25,1),(0,-25,1),(180,0,1)):
     A.rot=(((cam.rot[0]+dy+180)%360)-180,cam.rot[1]+dp);tick();assert (A.rot==cam.rot)==bool(snaps),(dy,dp,A.rot);assert A.veh and 'ec.nw.viewer' in A.tags;A.rot=cam.rot
-A.slot=1;tick(2);c2=one('ec.nw.cam2');A.rot=(c2.rot[0]-60,c2.rot[1]);tick();assert A.rot==c2.rot and A.p==c2.p;print('look limit snaps back, small glances are fine');A.veh=None;tick(12)
+A.slot=1;tick(2);c2=one('ec.nw.cam2');assert c2.p[2]==W(0,0,6)[2] and one('ec.nw.cam1').p[2]==W(0,0,-6)[2];A.rot=(c2.rot[0]-60,c2.rot[1]);tick();assert A.rot==c2.rot and A.p==c2.p;print('look limit snaps back, small glances are fine');A.veh=None;tick(12)
 # prompt
 assert not one('ec.nw.prompt').shown;A.p=W(0,-1,60);tick(3);A.p=W(5,-1,0);B.p=W(0,-1,60);A.log.clear();tick(80);assert any('Press the camera button' in l for l in A.log) and one('ec.nw.prompt').shown;print('start prompt shows inside the building when no night is running');A.p=list(seat);A.log.clear();tick(2);click(A);A.log.clear();score[S,'ec.nw.level']=score[NN,'ec.nw.level']=-99;tick(60);assert not any('Press the camera' in l for l in A.log)
 # window, then door, then in
@@ -225,10 +233,27 @@ while g('#state')==1:
     tick();n+=1
     if not SEQ or SEQ[-1][0]!=score[S,'ec.nw.spot']: SEQ.append((score[S,'ec.nw.spot'],n))
 assert [a for a,_ in SEQ]==[4,5] and 78<=SEQ[1][1]-SEQ[0][1]<=82 and 78<=n-SEQ[1][1]<=82;tick(50);clean();print('4 seconds at the window, 4 seconds in the doorway, then it gets in')
+# curtain
+F=one('ec.nw.foxy');home=one('ec.nw.foxy_home').p;op=lambda:'open=true' in at(5,0,-8)
+def start():
+    A.p=W(0,-1,60);tick(2);A.p=list(seat);tick(2);A.slot=0;click(A);score[S,'ec.nw.level']=score[NN,'ec.nw.level']=-99
+def look(cam,n):
+    A.slot=cam-1;click(A);tick(n);A.veh=None;tick(2)
+start();assert F.p==home and not op();tick(400);look(6,3);tick(400);assert not op();tick(110);assert op() and all('open=true' in at(x,y,-8) for x in(4,5,6) for y in(0,1));print('curtain opens only after 25 seconds without a look')
+look(6,34);assert not op();print('watching the open curtain closes it');tick(505);assert op();look(5,40);assert op();tick(262);assert g('#foxy')==2 and F.p!=home
+lever('north',1);path=[]
+while g('#foxy')==2: tick();path.append(tuple(F.p))
+for x,y,z in path[7:]: assert not any(solid_at(x,y+h,z) for h in(.2,1,1.7)),(x-OFF[0],y-OFF[1],z-OFF[2])
+assert dist(path[-1],one('ec.nw.north4').p)<.6,(path[-1],one('ec.nw.north4').p);A.log.clear();tick(40);assert g('#state')==1 and g('#foxy')==0 and F.p==home and not op();print('it runs the left hallway in',len(path)/20,'seconds, knocks on a closed door, and goes back');lever('north',0)
+tick(500);tick(300);
+while g('#state')==1: tick()
+tick(30);assert any('left hallway' in l for l in A.log);tick(30);clean();print('open left door: it gets in')
+# usage meter
+click(A);score[S,'ec.nw.level']=score[NN,'ec.nw.level']=-99;tick(2);bars=lambda:storage['usage'].count('\u25ae') or storage['usage'].count('\\u25ae');U=[bars()];lever('north',1);tick(2);U.append(bars());lever('south',1);tick(2);U.append(bars());button('north');tick(2);U.append(bars());button('north',0);click(A);tick(1);U.append(bars());lever('north',0);lever('south',0);tick(45);U.append(bars());A.veh=None;tick(2);U.append(bars());assert U==[1,2,3,4,5,2,1],U;assert any('usage' in l and 'percent' in l for l in A.log);A.p=W(0,-1,60);tick(2);A.p=list(seat);tick(2);print('usage meter counts doors, lights and cameras')
 # kitchen
 def kitchen(roll):
-    click(A);score[S,'ec.nw.level']=score[NN,'ec.nw.level']=-99;score['#kitchen_chance','ec.nw']=roll;score[S,'ec.nw.spot']=1;A.log.clear();tick(70);a=sum('note_block' in l for l in A.log);tick(130);b=sum('note_block' in l for l in A.log)
-    score[S,'ec.nw.spot']=2;tick(2);A.log.clear();tick(60);c=sum('note_block' in l for l in A.log);A.p=W(0,-1,60);tick(2);A.p=list(seat);tick(2);return a,b>20,c
+    click(A);score[S,'ec.nw.level']=score[NN,'ec.nw.level']=-99;score['#kitchen_chance','ec.nw']=roll;score['#foxy_open','ec.nw']=10**6;score[S,'ec.nw.spot']=2;A.log.clear();tick(70);a=sum('note_block' in l for l in A.log);tick(130);b=sum('note_block' in l for l in A.log)
+    score[S,'ec.nw.spot']=3;tick(2);A.log.clear();tick(60);c=sum('note_block' in l for l in A.log);A.p=W(0,-1,60);tick(2);A.p=list(seat);tick(2);return a,b>20,c
 assert kitchen(100)==(0,True,0) and kitchen(0)==(0,False,0);print('kitchen music waits, plays, and stops when it leaves')
 # leave mid night
 A.p=W(0,-1,40);tick(2);clean();print('leaving resets the build');A.p=list(seat);tick()
@@ -249,10 +274,13 @@ def play(strat,seed):
                     if st[sd]==REACT[strat]: lever(sd,1)
                     cl[sd]=cl[sd]+1 if st[sd]==0 and not isup(sd) else 0
                     if cl[sd]>40: lever(sd,0)
+                if n>300 and n%360==0 and not A.veh and g('#state')==1: A.slot=5;blocks[CB]=blocks[CB].replace('powered=false','powered=true')
+                if n%360==8: blocks[CB]=blocks[CB].replace('powered=true','powered=false')
+                if A.veh and n%360==40: A.veh=None
                 if n%100==0: button('north' if n%200 else 'south')
                 if n%100==20: button('north',0);button('south',0)
         last=(g('#hour'),g('#power'));L0=len(A.log);tick();new=A.log[L0:];AMB[0]+=any('ambient.cave' in l for l in new);AMB[1]+=any(x in l for l in new for x in('sniff','phantom','vex','chain.step','wooden_door','shriek','ominous','allay'));AMB[2]+=1;assert n<5000
-    button('north',0);button('south',0)
+    button('north',0);button('south',0);blocks[CB]=blocks[CB].replace('powered=true','powered=false');A.veh=None if g('#state')==0 else A.veh
     win=any('You survived' in l for l in A.log);tick(30);clean();return win,n/20,last[1]
 for s in('nothing','both','slow','okay','fast'):
     Rz=[play(s,k) for k in range(12)];print(f"{s:8} wins {sum(r[0] for r in Rz):2}/12  avg {sum(r[1] for r in Rz)/12:4.0f}s  power left {sum(r[2] for r in Rz)/12:4.0f}")

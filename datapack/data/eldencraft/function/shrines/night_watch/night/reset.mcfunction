@@ -20,6 +20,8 @@ scoreboard players set @e[type=minecraft:armor_stand,tag=ec.nw.monster,distance=
 scoreboard players set @e[type=minecraft:armor_stand,tag=ec.nw.monster,distance=..64] ec.nw.timer 300
 scoreboard players set #song ec.nw 0
 scoreboard players set #kitchen ec.nw 0
+scoreboard players set #usage_shown ec.nw 0
+function eldencraft:shrines/night_watch/foxy/hide
 scoreboard players set #quiet ec.nw 0
 scoreboard players set #prompt ec.nw 60
 function eldencraft:shrines/night_watch/prompt/show

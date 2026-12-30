@@ -1,6 +1,7 @@
 # Doors open, everything goes dark, and it comes some time in the next 5 to 13 seconds
 scoreboard players set #state ec.nw 2
 scoreboard players set #song ec.nw 0
+function eldencraft:shrines/night_watch/foxy/hide
 function eldencraft:shrines/night_watch/camera/close_all
 function eldencraft:shrines/night_watch/door/north_open
 function eldencraft:shrines/night_watch/door/south_open
