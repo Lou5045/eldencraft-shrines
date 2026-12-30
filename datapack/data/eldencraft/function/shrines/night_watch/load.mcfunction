@@ -1,0 +1,10 @@
+scoreboard objectives add ec.nw dummy
+scoreboard objectives add ec.nw.spot dummy
+scoreboard objectives add ec.nw.timer dummy
+scoreboard objectives add ec.nw.level dummy
+scoreboard objectives add ec.nw.speed dummy
+scoreboard objectives add ec.nw.side dummy
+scoreboard objectives add ec.nw.slot dummy
+scoreboard objectives add ec.nw.static dummy
+bossbar add eldencraft:night_watch "Night Watch"
+bossbar set eldencraft:night_watch max 1000

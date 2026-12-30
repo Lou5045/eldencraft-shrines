@@ -1,0 +1,58 @@
+{
+  "providers": [
+    {
+      "type": "bitmap",
+      "file": "eldencraft:font/night_watch/static_a.png",
+      "height": 200,
+      "ascent": 97,
+      "chars": [
+        "a"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "eldencraft:font/night_watch/static_b.png",
+      "height": 200,
+      "ascent": 97,
+      "chars": [
+        "b"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "eldencraft:font/night_watch/static_c.png",
+      "height": 200,
+      "ascent": 97,
+      "chars": [
+        "c"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "eldencraft:font/night_watch/overlay.png",
+      "height": 200,
+      "ascent": 97,
+      "chars": [
+        "o"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "eldencraft:font/night_watch/scare_a.png",
+      "height": 200,
+      "ascent": 97,
+      "chars": [
+        "j"
+      ]
+    },
+    {
+      "type": "bitmap",
+      "file": "eldencraft:font/night_watch/scare_b.png",
+      "height": 200,
+      "ascent": 97,
+      "chars": [
+        "k"
+      ]
+    }
+  ]
+}

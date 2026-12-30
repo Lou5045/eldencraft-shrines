@@ -1,0 +1,25 @@
+# Puts the build back exactly how it was and waits for the next night
+scoreboard players set #state ec.nw 0
+function eldencraft:shrines/night_watch/camera/close_all
+effect clear @a[tag=ec.nw.playing,distance=..64] minecraft:darkness
+tag @a[tag=ec.nw.playing,distance=..64] remove ec.playing
+tag @a[distance=..64] remove ec.nw.playing
+fill ~-1 ~0 ~-4 ~0 ~2 ~-4 minecraft:air
+fill ~-1 ~0 ~4 ~0 ~2 ~4 minecraft:air
+scoreboard players set #door_north ec.nw 0
+scoreboard players set #door_south ec.nw 0
+function eldencraft:shrines/night_watch/door/north_lever_up
+function eldencraft:shrines/night_watch/door/south_lever_up
+function eldencraft:shrines/night_watch/light/north_off
+function eldencraft:shrines/night_watch/light/south_off
+scoreboard players set #power ec.nw 1000
+scoreboard players set #hour ec.nw 0
+scoreboard players set #time ec.nw 0
+scoreboard players set #tick ec.nw 20
+scoreboard players set @e[type=minecraft:armor_stand,tag=ec.nw.monster,distance=..64] ec.nw.spot 0
+scoreboard players set @e[type=minecraft:armor_stand,tag=ec.nw.monster,distance=..64] ec.nw.timer 100
+execute as @e[type=minecraft:armor_stand,tag=ec.nw.monster,distance=..64] run function eldencraft:shrines/night_watch/monster/place
+bossbar set eldencraft:night_watch players
+bossbar set eldencraft:night_watch value 1000
+bossbar set eldencraft:night_watch color yellow
+bossbar set eldencraft:night_watch name "12 AM  -  Power"
