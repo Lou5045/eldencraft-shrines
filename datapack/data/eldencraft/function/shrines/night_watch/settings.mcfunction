@@ -8,6 +8,8 @@ scoreboard players set #cost_camera ec.nw 2
 scoreboard players set #hour_length ec.nw 30
 # Ticks an animatronic waits at the window before it tries the door. 20 = 1 second
 scoreboard players set #patience ec.nw 60
+# Ticks before either one can move at the start of a night
+scoreboard players set @e[type=minecraft:armor_stand,tag=ec.nw.monster,distance=..64] ec.nw.timer 300
 # speed = ticks between chances to move. level = chance out of 20. Both levels go up 1 every hour
 scoreboard players set @e[type=minecraft:armor_stand,tag=ec.nw.south,distance=..64] ec.nw.speed 80
 scoreboard players set @e[type=minecraft:armor_stand,tag=ec.nw.south,distance=..64] ec.nw.level 11

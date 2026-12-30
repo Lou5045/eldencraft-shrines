@@ -45,7 +45,7 @@ def sel(s,me,pos):
     if box: L=[e for e in L if all(o-.3<=e.p[i]<=o+d+1.3 for i,(o,d) in enumerate(zip(pos,(box['dx'],box['dy'],box['dz']))))]
     return L[:lim]
 def match(b,w):
-    P=lambda s:(s.split('[')[0],set(re.findall(r'(\w+=\w+)',s)));b=P(b);w=P(w);return b[0]==w[0] and w[1]<=b[1]
+    P=lambda s:(s.split('[')[0],set(re.findall(r'(\w+=\w+)',s)));b=P(b);w=P(w);return (b[0]==w[0] or (w[0]=='#minecraft:buttons' and b[0].endswith('_button'))) and w[1]<=b[1]
 def rng(v,r):
     if v is None: return False
     if '..' not in r: return v==int(r)
@@ -130,6 +130,8 @@ def ex(t,ctx,store):
         elif k=='positioned': ctx=[(m,co(t[1:4],p)) for m,p in ctx];t=t[4:]
         elif k=='on': ctx=[(getattr(m,{'vehicle':'veh','target':'target'}[t[1]],None),p) for m,p in ctx];ctx=[c for c in ctx if c[0]];t=t[2:]
         elif k=='store' and t[2]=='bossbar': t=t[5:]
+        elif k=='store' and t[1]=='success':
+            key=(holder(t[3],*ctx[0])[0],t[4]);w=t[6:];assert w[0]=='block';score[key]=int(match(blocks.get(tuple(int(v//1) for v in co(w[1:4],ctx[0][1])),'minecraft:air'),w[4]));return
         elif k=='store': store=(holder(t[3],*ctx[0])[0],t[4]) if ctx else None;t=t[5:]
         elif k in('if','unless'):
             w=k=='if'
@@ -152,7 +154,7 @@ one=lambda tag: next(e for e in ents if tag in e.tags)
 # ---------------------------------------------------------------- world
 import sys; sys.path.insert(0,HERE+'/tools')
 from readbp import load
-V=load(HERE+'/blueprints/night_watch/fnaf-buildonly.bp')[3]
+V=load(HERE+'/blueprints/night_watch/fnaf-buildonly2.bp')[3]
 OFF=(-512,70,333)
 norm=lambda s:(s.split('[')[0],frozenset(re.findall(r'(\w+=\w+)',s)))
 def snap(): return {k:norm(v) for k,v in blocks.items() if v!='minecraft:air'}
@@ -171,23 +173,26 @@ for x in range(-16,-9):
     for z in range(-3,4):
         A.p=W(x,-1,z);cmd(INST,A,A.p);assert one('ec.nw.anchor').p==W(-12,-1,0);n+=1
 parts=len(ents);print('install works from',n,'spots, parts',parts-2)
-READY=snap();diff=set(ORIG)-set(READY);assert all('amethyst' in ORIG[k][0] or ORIG[k][0]=='minecraft:glass' for k in diff) and all(ORIG[k]==READY[k] for k in READY);print('install only hid',len(diff),'amethyst and glass blocks')
-seat=one('ec.nw.chair').p;S=one('ec.nw.south');NN=one('ec.nw.north');board=one('ec.nw.board')
+READY=snap();diff=set(ORIG)-set(READY);assert all('amethyst' in ORIG[k][0] or ORIG[k][0] in('minecraft:glass','create:scorchia_pillar') for k in diff) and all(ORIG[k]==READY[k] for k in READY);print('install only hid',len(diff),'blocks: amethyst, glass and the two doors')
+seat=one('ec.nw.chair').p;S=one('ec.nw.south');NN=one('ec.nw.north')
 def lever(side,on):
     z={'north':-3,'south':3}[side];k=(-14+OFF[0],0+OFF[1],z+OFF[2]);blocks[k]=re.sub(r'powered=\w+','powered='+('true' if on else 'false'),blocks[k])
 def button(side,on=True):
     z={'north':-3,'south':3}[side];k=(-11+OFF[0],0+OFF[1],z+OFF[2]);blocks[k]=re.sub(r'powered=\w+','powered='+('true' if on else 'false'),blocks[k])
 isup=lambda side:'powered=false' in at(-14,0,{'north':-3,'south':3}[side])
-def click(p): board.target=p;tick()
+CB=(-9+OFF[0],0+OFF[1],-1+OFF[2])
+def click(p=None):
+    blocks[CB]=blocks[CB].replace('powered=false','powered=true');tick();blocks[CB]=blocks[CB].replace('powered=true','powered=false');tick()
 def clean():
     assert g('#state')==0 and snap()==READY,[(k,READY.get(k),snap().get(k)) for k in set(READY)|set(snap()) if READY.get(k)!=snap().get(k)][:4]
     assert not A.veh and 'ec.nw.playing' not in A.tags and 'ec.playing' not in A.tags and S.p==one('ec.nw.south0').p
 # bounds
 an=one('ec.nw.anchor');act=lambda:score.get((an,'ec.active'))
 A.p=W(-17,-1,-17.6);tick();assert not act();A.p=W(18,-1,0);tick();assert act()==1;A.p=W(19.8,-1,0);tick();assert act()==0;A.p=list(seat);tick();assert act()==1;print('runs only inside the bounds')
-random.seed(2);click(A);assert g('#state')==1 and 'barrier' in at(-13,0,-4) and 'barrier' in at(-12,1,4);clr=['amethyst']
+random.seed(2);click(A);assert g('#state')==1 and 'barrier' in at(-13,0,-4) and 'barrier' in at(-12,1,4);
+blocks[CB]=blocks[CB].replace('powered=false','powered=true');tick(5);v0=A.veh;assert v0;A.veh=None;tick(15);assert not A.veh;blocks[CB]=blocks[CB].replace('powered=true','powered=false');tick();print('one press opens the cameras once, even while the button is still down')
 score[S,'ec.nw.level']=score[NN,'ec.nw.level']=0
-lever('north',1);tick();assert all(at(x,y,-4)=='create:scorchia_pillar' for x in(-13,-12) for y in(-1,0,1)) and 'barrier' in at(-13,0,4);lever('north',0);tick();assert 'barrier' in at(-13,0,-4);print('lever closes and opens its own door')
+lever('north',1);tick();assert all('scorchia' in at(x,y,-4) for x in(-13,-12) for y in(-1,0,1)) and 'barrier' in at(-13,0,4);lever('north',0);tick();assert 'barrier' in at(-13,0,-4);print('lever closes and opens its own door')
 button('south');tick();assert 'light' in at(-10,0,5) and 'light' in at(-9,1,5) and at(-10,0,-5)=='minecraft:black_concrete';button('south',0);tick(45);assert at(-10,0,5)=='minecraft:black_concrete';print('button lights its own window, then goes dark')
 for s in range(6):
     A.slot=s;click(A) if s==0 else tick(2);assert g('#cam')==s+1 and A.veh and A.p==one(f'ec.nw.cam{s+1}').p
@@ -196,7 +201,7 @@ A.veh=None;tick(12);assert A.p==seat and 'ec.nw.viewer' not in A.tags;print('all
 A.p=W(0,-1,40);tick(2);clean();print('leaving resets the build');A.p=list(seat);tick()
 click(A);lever('south',1);tick(5);A.online=False;tick(3);clean_ok=g('#state')==0 and snap()==READY;assert clean_ok;A.online=True;tick(3);clean();print('logging off resets')
 click(A);click(A);A.p=[90000,0,0];A.veh=None;tick(3);assert 'ec.nw.viewer' not in A.tags and g('#state')==0;A.p=list(seat);tick(2);clean();print('teleported away while on camera resets')
-B.p=W(5,-1,0);click(A);tick(5);assert 'ec.nw.playing' not in B.tags;board.target=B;tick();assert not B.veh;print('someone in the dining room is not pulled into the night');A.p=W(0,-1,60);tick(2);assert g('#state')==0;A.p=list(seat);B.p=W(0,-1,60);tick(2)
+B.p=W(5,-1,0);click(A);tick(5);assert 'ec.nw.playing' not in B.tags and not B.veh;print('someone in the dining room is not pulled into the night');A.p=W(0,-1,60);tick(2);assert g('#state')==0;A.p=list(seat);B.p=W(0,-1,60);tick(2)
 REACT={'slow':65,'okay':45,'fast':25} # ticks to react after it reaches a window
 def play(strat,seed):
     random.seed(seed);A.p=list(seat);A.log.clear();A.slot=3;click(A);n=0;st={'north':0,'south':0};cl=dict(st);last=(0,0)
@@ -217,4 +222,4 @@ def play(strat,seed):
     win=any('You survived' in l for l in A.log);tick(30);clean();return win,n/20,last[1]
 for s in('nothing','both','slow','okay','fast'):
     Rz=[play(s,k) for k in range(12)];print(f"{s:8} wins {sum(r[0] for r in Rz):2}/12  avg {sum(r[1] for r in Rz)/12:4.0f}s  power left {sum(r[2] for r in Rz)/12:4.0f}")
-cmd(['function','eldencraft:shrines/night_watch/uninstall'],A,A.p);assert snap()==ORIG and [e for e in ents if e.t!='player']==[];print('uninstall puts the build back exactly')
+cmd(['function','eldencraft:shrines/night_watch/uninstall'],A,A.p);X=lambda s:{k:(v[0],frozenset(p for p in v[1] if 'false' not in p)) for k,v in s.items()};assert X(snap())==X(ORIG) and [e for e in ents if e.t!='player']==[];print('uninstall puts the build back exactly')

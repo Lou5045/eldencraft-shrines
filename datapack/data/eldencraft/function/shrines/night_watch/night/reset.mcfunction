@@ -1,4 +1,4 @@
-# Puts the build back exactly how it was and waits for the next night
+# Puts the build back and waits for the next night. Doors stay open so players can walk in
 scoreboard players set #state ec.nw 0
 function eldencraft:shrines/night_watch/camera/close_all
 effect clear @a[tag=ec.nw.playing,distance=..64] minecraft:darkness
