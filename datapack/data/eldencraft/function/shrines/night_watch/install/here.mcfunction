@@ -46,12 +46,12 @@ summon minecraft:marker ~1 ~1.53 ~-6 {Tags:["ec.nw.part","ec.nw.cam","ec.nw.cam1
 summon minecraft:marker ~7 ~1.53 ~6 {Tags:["ec.nw.part","ec.nw.cam","ec.nw.cam2"],Rotation:[-90f,16f]}
 # 3 Closet
 summon minecraft:marker ~13 ~1.53 ~-11 {Tags:["ec.nw.part","ec.nw.cam","ec.nw.cam3"],Rotation:[0f,50f]}
-# 4 Stage
+# 4 Dining room
 summon minecraft:marker ~16 ~1.53 ~-6 {Tags:["ec.nw.part","ec.nw.cam","ec.nw.cam4"],Rotation:[-64f,5f]}
-# 5 Back room
-summon minecraft:marker ~21 ~-0.12 ~-15 {Tags:["ec.nw.part","ec.nw.cam","ec.nw.cam5"],Rotation:[-45f,2f]}
-# 6 Curtain
-summon minecraft:marker ~17 ~-0.12 ~-6 {Tags:["ec.nw.part","ec.nw.cam","ec.nw.cam6"],Rotation:[180f,-8f]}
+# 5 Curtain
+summon minecraft:marker ~17 ~-0.12 ~-6 {Tags:["ec.nw.part","ec.nw.cam","ec.nw.cam5"],Rotation:[180f,-8f]}
+# 6 Back room
+summon minecraft:marker ~21 ~-0.12 ~-15 {Tags:["ec.nw.part","ec.nw.cam","ec.nw.cam6"],Rotation:[-45f,2f]}
 
 # Stand-in animatronics. Swap these three for the real models later
 summon minecraft:armor_stand ~28 ~1 ~ {Tags:["ec.nw.part","ec.nw.monster","ec.nw.south"],Invulnerable:1b,NoGravity:1b,NoBasePlate:1b,ShowArms:1b,DisabledSlots:4144959,ArmorItems:[{id:"minecraft:leather_boots",count:1,components:{"minecraft:dyed_color":{rgb:1315860}}},{id:"minecraft:leather_leggings",count:1,components:{"minecraft:dyed_color":{rgb:1315860}}},{id:"minecraft:leather_chestplate",count:1,components:{"minecraft:dyed_color":{rgb:1315860}}},{id:"minecraft:carved_pumpkin",count:1}],Pose:{LeftArm:[-80f,10f,0f],RightArm:[-80f,-10f,0f],Head:[8f,0f,12f]}}

@@ -22,9 +22,11 @@ scoreboard players set @e[type=minecraft:armor_stand,tag=ec.nw.north,distance=..
 
 # The curtain, in ticks. foxy_open = not watched for this long and the curtain opens
 # foxy_run = still not watched for this much longer and it runs. foxy_calm = how long to watch an open curtain to close it
-scoreboard players set #foxy_open ec.nw 500
-scoreboard players set #foxy_run ec.nw 300
+scoreboard players set #foxy_open ec.nw 320
+scoreboard players set #foxy_run ec.nw 200
 scoreboard players set #foxy_calm ec.nw 30
+# Power he takes when he knocks on a closed door. 100 = 10%
+scoreboard players set #foxy_cost ec.nw 100
 
 # Camera look limit in degrees from center
 scoreboard players set #look_yaw ec.nw 35

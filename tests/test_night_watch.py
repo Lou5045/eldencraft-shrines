@@ -239,14 +239,16 @@ def start():
     A.p=W(0,-1,60);tick(2);A.p=list(seat);tick(2);A.slot=0;click(A);score[S,'ec.nw.level']=score[NN,'ec.nw.level']=-99
 def look(cam,n):
     A.slot=cam-1;click(A);tick(n);A.veh=None;tick(2)
-start();assert F.p==home and not op();tick(400);look(6,3);tick(400);assert not op();tick(110);assert op() and all('open=true' in at(x,y,-8) for x in(4,5,6) for y in(0,1));print('curtain opens only after 25 seconds without a look')
-look(6,34);assert not op();print('watching the open curtain closes it');tick(505);assert op();look(5,40);assert op();tick(262);assert g('#foxy')==2 and F.p!=home
+start();assert F.p==home and not op();tick(250);look(5,3);tick(250);assert not op();tick(75);assert op() and all('open=true' in at(x,y,-8) for x in(4,5,6) for y in(0,1));print('curtain opens only after 16 seconds without a look')
+look(5,34);assert not op();print('watching the open curtain closes it');tick(325);assert op();look(6,40);assert op();tick(162);assert g('#foxy')==2 and F.p!=home
 lever('north',1);path=[]
-while g('#foxy')==2: tick();path.append(tuple(F.p))
+while g('#foxy')==2: pw=g('#power');tick();path.append(tuple(F.p))
+assert 100<=pw-g('#power')<=112,pw-g('#power')
 for x,y,z in path[7:]: assert not any(solid_at(x,y+h,z) for h in(.2,1,1.7)),(x-OFF[0],y-OFF[1],z-OFF[2])
-assert dist(path[-1],one('ec.nw.north4').p)<.6,(path[-1],one('ec.nw.north4').p);A.log.clear();tick(40);assert g('#state')==1 and g('#foxy')==0 and F.p==home and not op();print('it runs the left hallway in',len(path)/20,'seconds, knocks on a closed door, and goes back');lever('north',0)
-tick(500);tick(300);
-while g('#state')==1: tick()
+assert dist(path[-1],one('ec.nw.north4').p)<.6,(path[-1],one('ec.nw.north4').p);A.log.clear();tick(40);assert g('#state')==1 and g('#foxy')==0 and F.p==home and not op();print('it runs the left hallway in',len(path)/20,'seconds, knocks on a closed door, takes 10% power, and goes back');lever('north',0)
+start();n=0
+while g('#state')==1: tick();n+=1
+assert 590<n<620;print(f'never checking the curtain loses in {n/20:.0f} seconds')
 tick(30);assert any('left hallway' in l for l in A.log);tick(30);clean();print('open left door: it gets in')
 # usage meter
 click(A);score[S,'ec.nw.level']=score[NN,'ec.nw.level']=-99;tick(2);bars=lambda:storage['usage'].count('\u25ae') or storage['usage'].count('\\u25ae');U=[bars()];lever('north',1);tick(2);U.append(bars());lever('south',1);tick(2);U.append(bars());button('north');tick(2);U.append(bars());button('north',0);click(A);tick(1);U.append(bars());lever('north',0);lever('south',0);tick(45);U.append(bars());A.veh=None;tick(2);U.append(bars());assert U==[1,2,3,4,5,2,1],U;assert any('usage' in l and 'percent' in l for l in A.log);A.p=W(0,-1,60);tick(2);A.p=list(seat);tick(2);print('usage meter counts doors, lights and cameras')
@@ -259,7 +261,7 @@ assert kitchen(100)==(0,True,0) and kitchen(0)==(0,False,0);print('kitchen music
 A.p=W(0,-1,40);tick(2);clean();print('leaving resets the build');A.p=list(seat);tick()
 click(A);lever('south',1);tick(5);A.online=False;tick(3);clean_ok=g('#state')==0 and snap()==READY;assert clean_ok;A.online=True;tick(3);clean();print('logging off resets')
 click(A);click(A);A.p=[90000,0,0];A.veh=None;tick(3);assert 'ec.nw.viewer' not in A.tags and g('#state')==0;A.p=list(seat);tick(2);clean();print('teleported away while on camera resets')
-B.p=W(5,-1,0);click(A);tick(5);assert 'ec.nw.playing' not in B.tags and not B.veh;print('someone in the dining room is not pulled into the night');A.p=W(0,-1,60);tick(2);assert g('#state')==0;A.p=list(seat);B.p=W(0,-1,60);tick(2)
+B.p=W(8,-1,2);C=E('player',W(0,-1,40),name='C');C.data={};ents.append(C);tick(2);click(A);tick(5);assert B.p==seat and all('ec.nw.playing' in p.tags for p in(A,B)) and 'ec.nw.playing' not in C.tags and C.p==W(0,-1,40);print('starting brings everyone in the building to the office, but nobody outside it');B.p=W(0,-1,60);tick(1);ents.remove(C);A.p=W(0,-1,60);tick(2);assert g('#state')==0;A.p=list(seat);B.p=W(0,-1,60);tick(2)
 REACT={'slow':85,'okay':60,'fast':25} # ticks to react after it reaches a door
 AMB=[0,0,0]
 def play(strat,seed):
@@ -274,9 +276,9 @@ def play(strat,seed):
                     if st[sd]==REACT[strat]: lever(sd,1)
                     cl[sd]=cl[sd]+1 if st[sd]==0 and not isup(sd) else 0
                     if cl[sd]>40: lever(sd,0)
-                if n>300 and n%360==0 and not A.veh and g('#state')==1: A.slot=5;blocks[CB]=blocks[CB].replace('powered=false','powered=true')
-                if n%360==8: blocks[CB]=blocks[CB].replace('powered=true','powered=false')
-                if A.veh and n%360==40: A.veh=None
+                if n>200 and n%280==0 and not A.veh and g('#state')==1: A.slot=4;blocks[CB]=blocks[CB].replace('powered=false','powered=true')
+                if n%280==8: blocks[CB]=blocks[CB].replace('powered=true','powered=false')
+                if A.veh and n%280==40: A.veh=None
                 if n%100==0: button('north' if n%200 else 'south')
                 if n%100==20: button('north',0);button('south',0)
         last=(g('#hour'),g('#power'));L0=len(A.log);tick();new=A.log[L0:];AMB[0]+=any('ambient.cave' in l for l in new);AMB[1]+=any(x in l for l in new for x in('sniff','phantom','vex','chain.step','wooden_door','shriek','ominous','allay'));AMB[2]+=1;assert n<5000

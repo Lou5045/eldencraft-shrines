@@ -1,6 +1,6 @@
 # Night Watch
 
-Survive in the office from 12 to 6 AM. One hard mode, 3 minutes long. One player on the cameras at a time, any number in the office.
+Survive in the office from 12 to 6 AM. One hard mode, 3 minutes long. Starting it brings everyone inside the building to the office. One player on the cameras at a time, any number in the office.
 
 ## Install
 
@@ -39,16 +39,16 @@ When a night ends early, chat says why: which door was open, the power ran out, 
 
 ## The curtain
 
-A third animatronic hides behind the curtain. It only cares whether someone is watching camera 6.
+A third animatronic hides behind the curtain. It only cares whether someone is watching camera 5. Never checking it loses the night in about 30 seconds.
 
-1. Not watched for 25 seconds: the curtain opens.
+1. Not watched for 16 seconds: the curtain opens.
 2. Watched for 1.5 seconds while open: the curtain closes and the timer starts over.
-3. Still not watched for 15 more seconds: it runs down the left hallway. It takes about 4 seconds to reach the left door.
-4. Door closed: it knocks three times and goes back. Door open: the night is lost.
+3. Still not watched for 10 more seconds: it runs down the left hallway. It takes about 4 seconds to reach the left door.
+4. Door closed: it knocks three times, takes 10% power and goes back. Door open: the night is lost.
 
 ## Cameras
 
-1 North hall, 2 South hall, 3 Closet, 4 Stage, 5 Back room, 6 Curtain. Number keys switch, sneak leaves. Players can glance around, but turning too far snaps the view back.
+1 North hall, 2 South hall, 3 Closet, 4 Dining room, 5 Curtain, 6 Back room. Number keys switch, sneak leaves. Players can glance around, but turning too far snaps the view back.
 
 The kitchen has no camera. If something stays in there, circus music might play, and it cuts off when it leaves.
 
